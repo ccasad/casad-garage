@@ -242,3 +242,35 @@ def test_deleting_an_account_deletes_the_tips_that_person_added(client, db, memb
 
     db.expire_all()
     assert db.scalars(select(Tip.title)).all() == ["Seeded"]
+
+
+def test_the_overview_links_to_the_cars_tips(client, db, member):
+    car, other = make_car(db, member), make_car(db, member)
+    add(db, "General")
+    sign_in(client, db, member)
+    client.post(f"/cars/{car.id}/select")
+    assert "Tips for this car" not in client.get("/").text
+
+    client.post("/tips", data={"title": "Wiper sizes", "text": "24 inch", "car_id": str(car.id)})
+    add(db, "Elsewhere", car=other)
+
+    page = client.get("/").text
+    assert "Tips for this car (1)" in page and f'href="/tips?car={car.id}"' in page
+    listed = client.get("/tips", params={"car": str(car.id)}).text
+    assert "Wiper sizes" in listed and "General" not in listed and "Elsewhere" not in listed
+    # Searching keeps the car filter.
+    assert f'name="car" value="{car.id}"' in listed
+    searched = client.get("/tips", params={"car": str(car.id), "q": "general"}).text
+    assert "No tips match" in searched
+
+
+def test_deleting_a_car_deletes_its_tips(client, db, member):
+    car = make_car(db, member, visibility="private")
+    add(db, "For this car", by=member, car=car)
+    add(db, "For all", by=member)
+    sign_in(client, db, member)
+
+    client.post(f"/cars/{car.id}/delete")
+
+    db.expire_all()
+    assert db.scalars(select(Tip.title)).all() == ["For all"]

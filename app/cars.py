@@ -12,7 +12,16 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session
 
 from app import due, mileage, service, storage
-from app.models import Car, CarStar, Document, DueItem, ServiceRecord, User, UserPrefs
+from app.models import (
+    Car,
+    CarStar,
+    Document,
+    DueItem,
+    ServiceRecord,
+    Tip,
+    User,
+    UserPrefs,
+)
 from app.service_types import SERVICE_TYPE_LABELS
 
 TAB_PATHS = ("/", "/service", "/due", "/todo", "/mileage", "/documents", "/cars")
@@ -147,6 +156,7 @@ def delete_user_files(db: Session, user: User) -> None:
 def overview_context(db: Session, car: Car) -> dict:
     records = service.records_for_car(db, car.id)
     return {
+        "tip_count": db.scalar(select(func.count()).select_from(Tip).where(Tip.car_id == car.id)),
         "current": mileage.current_mileage(db, [car.id]).get(car.id),
         "last_done": service.last_done(records),
         "type_labels": SERVICE_TYPE_LABELS,
