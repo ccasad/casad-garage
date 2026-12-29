@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block content %}
+<div class="max-w-2xl space-y-4">
+  <a href="/tips" class="inline-flex min-h-[44px] items-center text-sm font-medium text-sky-700 dark:text-sky-300">All tips</a>
+  <article class="space-y-3 break-words rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+    <div>
+      <h2 class="text-xl font-semibold">{{ tip.title }}</h2>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ tip.car.name if tip.car else "All cars" }}</p>
+    </div>
+    {% for block in blocks %}
+    {% if block.kind == "ul" %}
+    <ul class="list-disc space-y-1 pl-6">{% for line in block.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+    {% elif block.kind == "ol" %}
+    <ol class="list-decimal space-y-1 pl-6" start="{{ block.start }}">{% for line in block.lines %}<li>{{ line }}</li>{% endfor %}</ol>
+    {% else %}
+    <p class="whitespace-pre-wrap">{{ block.lines | join("\n") }}</p>
+    {% endif %}
+    {% endfor %}
+    <p class="text-xs text-slate-500 dark:text-slate-400">Added by {{ author }} on <time datetime="{{ tip.created_at.isoformat() }}" data-local="date">{{ tip.created_at.strftime("%b %-d, %Y") }}</time></p>
+  </article>
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="/tips/{{ tip.id }}/edit" class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 px-4 text-sm font-medium dark:border-slate-700">{{ icon("pencil", "size-4") }} Edit</a>
+    {% if can_delete %}
+    <form method="post" action="/tips/{{ tip.id }}/delete" hx-boost="false" onsubmit="return confirm('Delete this tip?')">
+      <button type="submit" class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-700 dark:border-red-800 dark:text-red-400">{{ icon("trash", "size-4") }} Delete tip</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

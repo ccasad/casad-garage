@@ -44,7 +44,7 @@ Casad Garage is a shared garage for a household. It keeps everything about each 
 - [x] Fix invoice upload losing the PDF on iPhone: service worker handles only GET navigations (cache `offline-v2`), upload with fetch, friendly form errors (FR-18, NFR-20)
 - [x] Read declined jobs that come after the payment history (FR-19)
 - [x] Accept our own form posts that arrive with `Origin: null`, set `Referrer-Policy: same-origin`, friendly page for blocked forms (NFR-21)
-- [ ] Tips page: list, search, add, open, edit and delete how-to tips, with their place in Your data (FR-30 to FR-32)
+- [x] Tips page: list, search, add, open, edit and delete how-to tips, with their place in Your data (FR-30 to FR-32)
 - [ ] Tips for one car (visibility and the Overview link) and the first tip, about car batteries (FR-33)
 
 ## Users and access

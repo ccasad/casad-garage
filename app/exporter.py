@@ -7,7 +7,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import cars
+from app import cars, tips
 from app.forms import cents_text
 from app.models import (
     Document,
@@ -121,6 +121,16 @@ def garage_data(db: Session, user: User) -> dict[str, Any]:
     )
     starred = cars.starred_ids(db, user)
     return {
+        "tips": [
+            {
+                "title": t.title,
+                "text": t.body,
+                "for": t.car.name if t.car else "All cars",
+                "added_by_me": t.added_by_id == user.id,
+                "added_at": iso(t.created_at),
+            }
+            for t in db.scalars(tips.visible_tips_query(user))
+        ],
         "cars": exported_cars,
         "unmatched_documents": [
             {"filename": d.filename, "uploaded_at": iso(d.created_at)} for d in unmatched

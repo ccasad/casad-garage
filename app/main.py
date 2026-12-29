@@ -12,7 +12,19 @@ from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
-from app.routes import account, admin, auth, cars, due, invoices, mileage, pages, service, todo
+from app.routes import (
+    account,
+    admin,
+    auth,
+    cars,
+    due,
+    invoices,
+    mileage,
+    pages,
+    service,
+    tips,
+    todo,
+)
 from app.sessions import CrossOriginBlocked, LoginRequired
 from app.storage import OidcMiddleware
 from app.web import STATIC_DIR, render
@@ -78,6 +90,7 @@ app.include_router(invoices.router)
 app.include_router(service.router)
 app.include_router(due.router)
 app.include_router(todo.router)
+app.include_router(tips.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(account.router)

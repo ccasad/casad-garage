@@ -12,6 +12,7 @@ from sqlalchemy import (
     Integer,
     LargeBinary,
     String,
+    Text,
     TypeDecorator,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -398,3 +399,26 @@ class RecommendedItem(Base):
         ForeignKey("documents.id", ondelete="SET NULL")
     )
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
+class Tip(Base):
+    """A how-to tip, for all cars or for one (FR-30 to FR-33). General know-how, not
+    personal data, so it is stored readable (which also lets a migration add the first one)."""
+
+    __tablename__ = "tips"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # None means all cars; a tip for one car follows its visibility and goes with it.
+    car_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("cars.id", ondelete="CASCADE"), index=True
+    )
+    # None only for the tips the app starts with.
+    added_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    title: Mapped[str] = mapped_column(String(120))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    car: Mapped[Car | None] = relationship()
+    added_by: Mapped[User | None] = relationship()

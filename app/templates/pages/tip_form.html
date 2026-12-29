@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, select, primary_button, secondary_link %}
+{% block content %}
+<form method="post" action="{{ '/tips/' ~ tip.id ~ '/edit' if tip else '/tips' }}" hx-boost="false" class="max-w-xl space-y-4">
+  {% if errors %}<p role="alert" class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm dark:border-red-800 dark:bg-red-950">Fix the highlighted fields and save again.</p>{% endif %}
+  {{ field("title", "Title", values.title, errors.title, required=True, attrs='maxlength="120" autocomplete="off"') }}
+  <div>
+    <label for="f-text" class="mb-1 block text-sm font-medium">Text <span class="text-slate-500 dark:text-slate-400">(required)</span></label>
+    <textarea id="f-text" name="text" rows="10" maxlength="5000" required {% if errors.text %}aria-invalid="true"{% endif %} aria-describedby="f-text-hint"
+              class="w-full rounded-lg border bg-white px-3 py-2 text-base dark:bg-slate-900 {{ 'border-red-500' if errors.text else 'border-slate-300 dark:border-slate-700' }}">{{ values.text or "" }}</textarea>
+    <p id="f-text-hint" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Start a line with "- " for a bullet, or "1. " for a numbered step.</p>
+    {% if errors.text %}<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.text }}</p>{% endif %}
+  </div>
+  {{ select("car_id", "For", car_options, values.car_id or "") }}
+  <div class="flex gap-2">{{ primary_button("Save") }}{{ secondary_link("Cancel", "/tips/" ~ tip.id if tip else "/tips") }}</div>
+</form>
+{% endblock %}
