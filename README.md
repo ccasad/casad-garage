@@ -18,7 +18,9 @@ The app is organised around **one selected car**, chosen from the selector at th
 | All cars | `/cars` | A card per visible car with photo, current mileage and its due-soon items; star cars and choose the sort |
 | Add / edit a car | `/cars/new`, `/cars/{id}/edit` | Year, make, model, trim, engine, color, plate, title number, VIN (17 characters, or 5 to 16 for pre-1981 cars) with **Look up** (17-character VINs only), loan, notes, Shared / Only me |
 | Invoice review | `/invoices/{id}/review` | Check, edit, remove or add lines of an uploaded invoice before anything is saved |
-| More | `/more` | Documents, Mileage history, Your data, appearance, people (admin) |
+| Tips | `/tips` | How-to tips, newest first, with a word search; `?car=<id>` shows one car's tips (linked from its Overview) |
+| Tip | `/tips/{id}`, `/tips/new`, `/tips/{id}/edit` | Read a tip, add one, or edit it; its author or the admin can delete it |
+| More | `/more` | Documents, Mileage history, Tips, Your data, appearance, people (admin) |
 | Mileage history | `/mileage` | Readings newest first; edit or delete |
 | Documents | `/documents` | Uploaded invoices for the car; opened through the app |
 
@@ -26,6 +28,7 @@ The app is organised around **one selected car**, chosen from the selector at th
 
 - **Access** (`app/cars.py`): every query goes through `visible_filter(user)` — shared cars plus the user's own "Only me" cars. Anything attached to a car is reached by joining to the car with that filter, so another person's private data is a 404, not a 403. Only the person who added a car can change its visibility; they or the admin delete it.
 - **Mileage**: the newest reading by date is the current mileage. Saving a service record with a mileage adds a linked reading (updated or removed with the record).
+- **Tips** (`app/tips.py`): a tip is for all cars or one. A tip for a car follows that car's visibility and is deleted with it; deleting an account deletes the tips that person added. Text is plain: only `- ` bullets and `1. ` numbered lines are formatted, and every line is escaped. Tips are general know-how and are stored unencrypted, which lets a data migration add the first one.
 - **Due soon** (`app/due.py`): an open item is *overdue* when its date has passed or the current mileage reached its due mileage, and *due soon* within 30 days or 500 miles. Loan payoff and warranty-ends items follow the car's loan and the service item's warranty; everything else is entered by hand. Saving a service with an oil change or an inspection closes the open due item of that type.
 - **VIN lookup** (`app/nhtsa.py`): only when "Look up" is tapped; calls NHTSA vPIC `DecodeVinValues`. Pages never wait on a third party.
 - **Invoice import** (`app/invoice.py`, `app/routes/invoices.py`): the PDF is stored privately, its text extracted with `pypdf` inside the upload request, and parsed for the one supported shop layout (see REQUIREMENTS.md). Only vehicle and job information is kept (encrypted, and only until the review is saved); the customer block and payment history are skipped (declined jobs that come after the payment history, on the next page, are still read). The car is matched by the VIN's keyed hash; with no match you pick a car or add one pre-filled from the invoice. A duplicate (same shop and repair order number) warns first. PDFs with no text, or a layout the parser doesn't know, stay attached to the car and open an empty service record. To support another shop, add a parser beside `parse_invoice`.
@@ -35,7 +38,7 @@ The app is organised around **one selected car**, chosen from the selector at th
 
 ### Tables
 
-`cars` (facts, visibility, encrypted VIN/plate/notes/loan, photo reference), `user_prefs` (selected car, sort), `car_stars`, `mileage_readings`, `service_records`, `service_items` (with warranty), `due_items` (manual, loan or warranty source), `documents` (invoice PDFs, parsed result until reviewed), `recommended_items`. All cascade from `cars`, which cascades from the user who added it. Your data (`app/exporter.py`) downloads every car the user can see with all of the above, never another person's "Only me" car; deleting an account also deletes the cars that person added and their stored files.
+`cars` (facts, visibility, encrypted VIN/plate/notes/loan, photo reference), `user_prefs` (selected car, sort), `car_stars`, `mileage_readings`, `service_records`, `service_items` (with warranty), `due_items` (manual, loan or warranty source), `documents` (invoice PDFs, parsed result until reviewed), `recommended_items`, `tips`. All cascade from `cars`, which cascades from the user who added it (`tips` can also be for no car, and cascade from their author). Your data (`app/exporter.py`) downloads every car and tip the user can see with all of the above, never another person's "Only me" car; deleting an account also deletes the cars that person added and their stored files.
 
 ### Environment
 

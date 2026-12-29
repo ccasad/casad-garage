@@ -13,6 +13,8 @@
 - Recommended work from declined jobs (FR-24 to FR-26) — Add the To do tab for recommended work (FR-24 to FR-26)
 - Warranties (FR-27) — Work out warranty end dates and add warranty-ends due items (FR-27)
 - Loan payoff (FR-28) — Add an encrypted car loan with its payoff date as a due item (FR-28)
+- Tips page (FR-30 to FR-32) — Add a Tips page: list, search, add, edit and delete how-to tips
+- Tips for one car and the first tip (FR-33) — Link a car's tips from its Overview and add the car battery tip
 
 ## Next
 - Nothing: every item in the version 1 to-do list is built and ticked.
@@ -55,6 +57,8 @@
 
 - 009: `same_origin()` accepts `Origin: null` only with `Sec-Fetch-Site: same-origin` (or, if that header is absent, a same-origin `Referer`); blocks are logged without personal data. The same `vercel.json` and `same_origin()` changes belong in `app-template`.
 
+- 010 (tips): deleting an account deletes the tips that person added (the template's delete cascades; nothing is reassigned). Tip title and text are not encrypted: they're general how-to notes, and the data migration that adds the first tip has no encryption key. Only a tip with no author shows "Casad Garage", and only the admin can delete it. Anyone who can see a tip can edit it, including changing which car it's for, so moving it to their own "Only me" car hides it from others. A car's tips list and count leave out "All cars" tips. The laptop sidebar doesn't list More's pages, so Tips is reached from More there too. Deleting a tip is audited (`tip_deleted`, ID only).
+
 ## Needs a human
 - After deploying 007, close and reopen the installed app on the iPhone so the new service worker takes over, then upload a shop PDF from the Service tab.
 - Check on an iPhone (installed app and Safari): open Add a car, tap into fields and scroll; the tab bar should stay hidden while typing and return after tapping outside the fields; Save should be reachable. Also add a car with an 11-character VIN. Not testable here.
@@ -71,3 +75,4 @@
 - 007-invoice-upload-fix: invoice upload works on iPhone (service worker ignores non-GET, upload via fetch) and form validation errors show a friendly page (FR-18, NFR-20)
 - 008-declined-jobs-page-2: the parser skips the payment history and still reads declined jobs on the next page (FR-19)
 - 009-same-origin-forms: own form posts with `Origin: null` are accepted when `Sec-Fetch-Site` is same-origin, `Referrer-Policy` is `same-origin`, blocked forms show a friendly page (NFR-21)
+- 010-tips-page: a Tips page under More for how-to tips, for all cars or one, starting with the car battery order (FR-30, FR-31, FR-32, FR-33)
