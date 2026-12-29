@@ -1,6 +1,6 @@
 # Casad Garage — Requirements
 
-Last updated 2026-11-09
+Last updated 2026-12-29
 
 Written as if this repo is public: no personal names, health or financial details, addresses or real emails.
 
@@ -44,6 +44,8 @@ Casad Garage is a shared garage for a household. It keeps everything about each 
 - [x] Fix invoice upload losing the PDF on iPhone: service worker handles only GET navigations (cache `offline-v2`), upload with fetch, friendly form errors (FR-18, NFR-20)
 - [x] Read declined jobs that come after the payment history (FR-19)
 - [x] Accept our own form posts that arrive with `Origin: null`, set `Referrer-Policy: same-origin`, friendly page for blocked forms (NFR-21)
+- [ ] Tips page: list, search, add, open, edit and delete how-to tips, with their place in Your data (FR-30 to FR-32)
+- [ ] Tips for one car (visibility and the Overview link) and the first tip, about car batteries (FR-33)
 
 ## Users and access
 
@@ -57,7 +59,7 @@ Invite-only: an admin plus the people they invite. No public sign-up.
 ## Screens
 
 - **Car selector** at the top right of every page (FR-3).
-- **Tabs for the selected car:** Overview, Service, Due, To do. **More** holds Documents, Mileage history and the template's standard settings (appearance, your data, people for the admin).
+- **Tabs for the selected car:** Overview, Service, Due, To do. **More** holds Documents, Mileage history, Tips and the template's standard settings (appearance, your data, people for the admin).
 - **All cars** view, reached from the top of the car selector (FR-4).
 - Laptop layout: the same tabs in the template's sidebar, with the car selector in the top bar.
 
@@ -122,6 +124,13 @@ Supported layout (one shop's invoice system; a text PDF, two or more pages):
 - **FR-28** A car can have a loan: lender, final payment date and an optional monthly amount. The final payment date shows as a due item.
 - **FR-29** On the admin's page under More, a **Check file storage** button saves a tiny test file to the store, reads it back, compares it, deletes it, and shows "File storage works" or the failing step with the status code and error code. It also shows which backend is active and method ("Vercel Blob via OIDC", "Vercel Blob via read-write token" or "Local folder") and whether `BLOB_STORE_ID` and an OIDC token were found, never their values. Admin only; each check is recorded in the audit log.
 
+**Tips**
+
+- **FR-30** A **Tips** page at `/tips`, reached from a **Tips** row on the More page (the tab bar stays at four tabs plus More; the laptop sidebar doesn't list More's pages, so it doesn't list Tips). It lists tips newest first as cards showing the title, the first two lines of the text, and which car it's for ("All cars" or the car's name). A search box filters by words in the title or text (every word must appear). An empty state says "No tips yet" with an **Add a tip** button.
+- **FR-31** Any signed-in user adds a tip: **Title** (required, up to 120 characters), **Text** (required, up to 5,000 characters, plain text), and **For** (All cars, the default, or one car they can see). The text keeps line breaks; lines starting with `- ` show as bullets and lines starting with `1. `, `2. `… show as a numbered list. No HTML or Markdown beyond that, and all text is escaped.
+- **FR-32** Tapping a tip opens it in full, with who added it and when. Any user edits a tip they can see; the person who added it, or the admin, deletes it after confirming. Tips are included in each user's data download (the tips they can see), and deleting an account deletes the tips that person added. The app starts with one tip for all cars, added once by "Casad Garage": the order for disconnecting and connecting a car battery.
+- **FR-33** A tip for one car follows that car's visibility (FR-8): a tip for an "Only me" car is seen only by its owner, and it's deleted with the car. On a car's Overview tab, a "Tips for this car (N)" link shows when that car has tips, opening `/tips?car=<id>`.
+
 ## Data scope
 
 All data is typed in by users, decoded from the VIN by the free NHTSA vPIC service (no key, read-only), or extracted from PDF invoices users upload.
@@ -131,9 +140,10 @@ All data is typed in by users, decoded from the VIN by the free NHTSA vPIC servi
 - **Mileage readings:** date and miles.
 - **Service records and items:** date, mileage, shop, repair order number, items, types, parts, costs, warranty.
 - **Due items, recommended work items, loan.**
+- **Tips:** title, text, which car (or all), who added it and when.
 - **Files:** car photos and invoice PDFs, in Vercel Blob; the database keeps only references.
 
-**Sensitive, encrypted at rest:** VIN, plate, loan details and notes. Invoice PDFs contain the owner's name, address, phone and payment details, so they are stored privately and served only through the app to users who can see the car. When parsing, the app keeps only vehicle and job information and discards customer contact and payment details. Matching by VIN works on a keyed hash of the VIN, so the plain VIN never has to be stored unencrypted.
+**Sensitive, encrypted at rest:** VIN, plate, loan details and notes. Invoice PDFs contain the owner's name, address, phone and payment details, so they are stored privately and served only through the app to users who can see the car. When parsing, the app keeps only vehicle and job information and discards customer contact and payment details. Matching by VIN works on a keyed hash of the VIN, so the plain VIN never has to be stored unencrypted. Tips are general how-to notes and are stored unencrypted, so the first tip can be added by a database migration (which has no encryption key).
 
 ## Non-functional requirements
 
@@ -177,6 +187,8 @@ All data is typed in by users, decoded from the VIN by the free NHTSA vPIC servi
 - More than one photo per car; attaching other document types.
 - Working offline.
 - Decoding pre-1981 VINs (maker-specific formats).
+- Photos or attachments on tips.
+- Categories or tags for tips.
 
 ## Open questions and risks
 
